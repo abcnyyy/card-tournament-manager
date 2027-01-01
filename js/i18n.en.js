@@ -357,6 +357,8 @@
     /* ============ 3d. 排名页 ============ */
     '名次': 'Rank',
     '场次': 'Matches',
+    '继承分': 'Carry pts',
+    '上阶段分': 'Prev stage pts',
     '赢局-输局': 'Games W-L',
     '净胜局': 'Game diff',
     '净小分': 'Score diff',
