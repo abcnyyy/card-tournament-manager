@@ -35,6 +35,20 @@
     return out;
   };
 
+  /* v3.0.3：导出排名固定展示「全部小分」列。
+     界面上为了不把表格撑破，只显示破同依据里用到的列（ui.js standingsTable）；
+     导出是给人留档 / 发群的，不能把净小分、累进分、阶段分这些藏掉。
+     逐阶段得分（stagePts）只在 tieOrder 用到时才由引擎计算，所以这里只列真正有数据的阶段。 */
+  function smallScoreCols(t, stage, si) {
+    var order = (E.scOf(t, stage).tieOrder || []);
+    var out = [];
+    order.forEach(function (k) {
+      var n = TMS.model.stageTieIdx(k);
+      if (n >= 0 && n < si && out.indexOf(n) < 0) out.push(n);
+    });
+    return out;
+  }
+
   /* ============ 排名表 HTML ============ */
   X.standingsHTML = function (t, opts) {
     opts = opts || {};
@@ -49,6 +63,8 @@
     var elimIds = (stage.eliminated || []);
     var clIds = (stage.clinched || []);
     var sc = E.scOf(t, stage);
+    var showCarry = !!(stage.inherit && stage.inherit.enabled);
+    var spCols = smallScoreCols(t, stage, si);
 
     var h = '<h2 style="margin:0 0 8px;font-size:20px">' + U.esc(t.name) + ' · ' +
       U.esc(X.scopeLabel(t, opts)) + (upTo === null ? '' : ' · 截至第 ' + (upTo + 1) + ' 轮') +
@@ -58,10 +74,14 @@
       ' · 生成时间：' + U.esc(U.now()) + '</div>';
     h += '<table class="compact"><thead><tr>' +
       '<th class="num">名次</th><th>选手</th><th class="num">积分</th>' +
-      (stage.inherit && stage.inherit.enabled ? '<th class="num">继承分</th>' : '') +
+      (showCarry ? '<th class="num">继承分</th>' : '') +
       '<th class="num">场次</th><th class="num">胜</th><th class="num">平</th><th class="num">负</th>' +
+      '<th class="num">判负</th><th class="num">警告</th>' +
       '<th class="num">赢局-输局</th><th class="num">净胜局</th>' +
-      '<th class="num">累计小分</th><th class="num">对手分</th><th>状态</th>' +
+      '<th class="num">累计小分</th><th class="num">净小分</th><th class="num">累进分</th>' +
+      (si > 0 ? '<th class="num">上阶段分</th>' : '') +
+      spCols.map(function (n) { return '<th class="num">第 ' + (n + 1) + ' 阶段分</th>'; }).join('') +
+      '<th class="num">对手分</th><th>状态</th>' +
       '</tr></thead><tbody>';
 
     st.forEach(function (s) {
@@ -82,14 +102,23 @@
         '<td class="num">' + s.rank + '</td>' +
         '<td>' + U.esc(s.name) + '</td>' +
         '<td class="num"><b>' + U.fmt(s.points) + '</b></td>' +
-        (stage.inherit && stage.inherit.enabled ? '<td class="num">' + U.fmt(s.carry) + '</td>' : '') +
+        (showCarry ? '<td class="num">' + U.fmt(s.carry) + '</td>' : '') +
         '<td class="num">' + s.matches + '</td>' +
         '<td class="num">' + s.wins + '</td>' +
         '<td class="num">' + s.draws + '</td>' +
         '<td class="num">' + s.losses + '</td>' +
+        '<td class="num">' + (s.forfeits || 0) + '</td>' +
+        '<td class="num">' + (s.warnings || 0) + '</td>' +
         '<td class="num">' + s.gamesWon + '-' + s.gamesLost + '</td>' +
         '<td class="num">' + (s.gamesDiff > 0 ? '+' : '') + s.gamesDiff + '</td>' +
         '<td class="num">' + U.fmt(s.cumulative) + '</td>' +
+        '<td class="num">' + ((s.cumDiff > 0 ? '+' : '') + U.fmt(s.cumDiff)) + '</td>' +
+        '<td class="num">' + U.fmt(s.progressive) + '</td>' +
+        (si > 0 ? '<td class="num">' + U.fmt(s.stagePoints) + '</td>' : '') +
+        spCols.map(function (n) {
+          var v = (s.stagePts && s.stagePts[n]) || 0;
+          return '<td class="num">' + U.fmt(v) + '</td>';
+        }).join('') +
         '<td class="num">' + U.fmt(s.buchholz) + '</td>' +
         '<td>' + U.esc(status.join(' / ')) + '</td>' +
         '</tr>';
@@ -296,20 +325,35 @@
 
     var title = stage.name + (gi !== null ? (' ' + stage.groups[gi].name) : '') +
       (upTo === null ? '' : (' 截至第 ' + (upTo + 1) + ' 轮'));
-    var rows = [[title + ' 排名'], ['名次', '选手', '积分', '场次', '胜', '平', '负',
+    // v3.0.3：与图片 / PDF 排名表对齐，继承分与逐阶段分也导出
+    var showCarry = !!(stage.inherit && stage.inherit.enabled);
+    var spCols = smallScoreCols(t, stage, si);
+    var head = ['名次', '选手', '积分'];
+    if (showCarry) head.push('继承分');
+    head = head.concat(['场次', '胜', '平', '负',
       '判负', '警告',
-      '赢局', '输局', '净胜局', '累计小分', '净小分', '累进分', '上阶段分', '对手分', '状态']];
+      '赢局', '输局', '净胜局', '累计小分', '净小分', '累进分', '上阶段分']);
+    spCols.forEach(function (n) { head.push('第 ' + (n + 1) + ' 阶段分'); });
+    head = head.concat(['对手分', '状态']);
+    var rows = [[title + ' 排名'], head];
     st.forEach(function (s) {
       var status = [];
       if ((stage.clinched || []).indexOf(s.id) >= 0) status.push('提前晋级');
       else if ((stage.eliminated || []).indexOf(s.id) >= 0) status.push('淘汰');
       else if ((stage.advanced || []).indexOf(s.id) >= 0) status.push('晋级');
       if (!s.active) status.push(s.dropReason || '退赛');
-      rows.push([s.rank, s.name, U.fmt(s.points), s.matches, s.wins, s.draws, s.losses,
+      var row = [s.rank, s.name, U.fmt(s.points)];
+      if (showCarry) row.push(U.fmt(s.carry));
+      row = row.concat([s.matches, s.wins, s.draws, s.losses,
         s.forfeits || 0, s.warnings || 0,
         s.gamesWon, s.gamesLost, s.gamesDiff, U.fmt(s.cumulative), U.fmt(s.cumDiff),
-        U.fmt(s.progressive), U.fmt(s.stagePoints), U.fmt(s.buchholz),
-        status.join('/')]);
+        U.fmt(s.progressive), U.fmt(s.stagePoints)]);
+      spCols.forEach(function (n) {
+        var v = (s.stagePts && s.stagePts[n]) || 0;
+        row.push(U.fmt(v));
+      });
+      row = row.concat([U.fmt(s.buchholz), status.join('/')]);
+      rows.push(row);
     });
     return X.toCSV(rows);
   };
