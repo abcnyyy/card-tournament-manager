@@ -59,7 +59,7 @@ Grab it from **[Releases](https://github.com/abcnyyy/card-tournament-manager/rel
 |---|---|---|---|
 | Windows portable | [card-tournament-manager-3.0.3-portable.exe](https://github.com/abcnyyy/card-tournament-manager/releases/download/v3.0.3/card-tournament-manager-3.0.3-portable.exe) | 77 MB | Single exe, double-click to run, keeps your settings, USB-stick friendly |
 | Windows installer | [card-tournament-manager-3.0.3-setup.exe](https://github.com/abcnyyy/card-tournament-manager/releases/download/v3.0.3/card-tournament-manager-3.0.3-setup.exe) | 77 MB | Installs locally, adds Start-menu / desktop shortcuts |
-| Android | [card-tournament-manager-3.0.3.apk](https://github.com/abcnyyy/card-tournament-manager/releases/download/v3.0.3/card-tournament-manager-3.0.3.apk) | 3.8 MB | Phone / tablet, portrait-friendly |
+| Android | [card-tournament-manager-3.0.3.apk](https://github.com/abcnyyy/card-tournament-manager/releases/download/v3.0.3/card-tournament-manager-3.0.3.apk) | 3.9 MB | Phone / tablet, portrait-friendly |
 
 > If Windows SmartScreen blocks the first run, choose "More info → Run anyway" (normal for unsigned apps).
 > Full instructions: [使用说明.en.md](使用说明.en.md) (English) · [使用说明.md](使用说明.md) (中文).

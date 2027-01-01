@@ -57,7 +57,7 @@
 |---|---|---|---|
 | Windows 绿色版 | [card-tournament-manager-3.0.3-portable.exe](https://github.com/abcnyyy/card-tournament-manager/releases/download/v3.0.3/card-tournament-manager-3.0.3-portable.exe) | 77 MB | 单个 exe，双击即用，无需安装，可放 U 盘 |
 | Windows 安装版 | [card-tournament-manager-3.0.3-setup.exe](https://github.com/abcnyyy/card-tournament-manager/releases/download/v3.0.3/card-tournament-manager-3.0.3-setup.exe) | 77 MB | 安装到本机，生成开始菜单 / 桌面快捷方式 |
-| Android | [card-tournament-manager-3.0.3.apk](https://github.com/abcnyyy/card-tournament-manager/releases/download/v3.0.3/card-tournament-manager-3.0.3.apk) | 3.8 MB | 手机 / 平板安装，界面自适应竖屏 |
+| Android | [card-tournament-manager-3.0.3.apk](https://github.com/abcnyyy/card-tournament-manager/releases/download/v3.0.3/card-tournament-manager-3.0.3.apk) | 3.9 MB | 手机 / 平板安装，界面自适应竖屏 |
 
 > Windows 版首次运行若被 SmartScreen 拦下，点「更多信息 → 仍要运行」即可（未签名应用都这样）。
 > 完整操作说明见仓库内的 [使用说明.md](使用说明.md)。
